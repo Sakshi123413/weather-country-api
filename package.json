@@ -1,0 +1,13 @@
+{
+  "name": "monorepo-nx",
+  "version": "1.0.0",
+  "description": "Nx monorepo with Spring Boot backend",
+  "scripts": {
+    "build": "nx build backend-api",
+    "serve": "nx serve backend-api",
+    "test": "nx test backend-api"
+  },
+  "devDependencies": {
+    "nx": "latest"
+  }
+}

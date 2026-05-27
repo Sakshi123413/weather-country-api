@@ -1,0 +1,29 @@
+{
+  "name": "backend-api",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "apps/backend-api/src",
+  "projectType": "application",
+  "targets": {
+    "build": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "cd apps/backend-api && ./gradlew build",
+        "cwd": "apps/backend-api"
+      }
+    },
+    "serve": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "cd apps/backend-api && ./gradlew bootRun",
+        "cwd": "apps/backend-api"
+      }
+    },
+    "test": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "cd apps/backend-api && ./gradlew test",
+        "cwd": "apps/backend-api"
+      }
+    }
+  }
+}

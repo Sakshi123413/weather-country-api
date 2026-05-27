@@ -1,0 +1,14 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: backend-api
+
+# External API URLs
+api:
+  weather:
+    base-url: https://api.open-meteo.com/v1
+    geocoding-url: https://geocoding-api.open-meteo.com/v1
+  country:
+    base-url: https://restcountries.com/v3.1
