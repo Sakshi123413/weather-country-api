@@ -1,5 +1,4 @@
 package com.example.backend.client;
-
 import com.example.backend.dto.CountryResponse;
 import com.example.backend.exception.ExternalApiException;
 import com.example.backend.exception.ResourceNotFoundException;
@@ -7,8 +6,6 @@ import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
-
-
 import java.util.List;
 
 @Component

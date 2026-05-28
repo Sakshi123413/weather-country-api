@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-@theme inline {
+    inline {
   --color-background: #0f172a;
   --color-foreground: #ffffff;
   --font-sans: var(--font-geist-sans);

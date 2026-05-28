@@ -82,6 +82,7 @@ nx build backend-api
 ```bash
 cd apps/backend-api
 ./gradlew build
+
 ```
 
 ### Testing
@@ -96,7 +97,7 @@ nx test backend-api
 cd apps/backend-api
 ./gradlew test
 ```
-
+frontend run :npx nx dev frontend-web
 ## API Testing Guide
 
 ### Step 1: Start the Application
@@ -107,7 +108,7 @@ Open a terminal and run:
 cd apps/backend-api
 ./gradlew bootRun
 ```
-
+```frontend run :npx nx dev frontend-web```
 Wait for this message:
 ```
 Started BackendApplication in X seconds

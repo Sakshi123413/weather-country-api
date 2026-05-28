@@ -4,7 +4,8 @@ export default function Footer() {
       <div className="container mx-auto px-4">
         <div className="glass-card max-w-4xl mx-auto px-6 py-4">
           <p className="text-center text-white/60 text-sm">
-            © 2026 Weather & Country Explorer. Built with Next.js & Spring Boot.
+            © Made with ❤️ by Weather & Country Info
+          
           </p>
         </div>
       </div>
