@@ -30,6 +30,22 @@ public class WeatherService {
         double longitude = location.getLongitude();
         String cityName = location.getName();
 
+        // Validate exact match (case-insensitive)
+        // The geocoding API returns the best match, so we need to verify it matches exactly
+        String inputCityLower = city.toLowerCase().trim();
+        String returnedCityLower = cityName.toLowerCase().trim();
+        
+        // Check for exact match only
+        if (!returnedCityLower.equals(inputCityLower)) {
+            throw new ResourceNotFoundException("City not found: " + city + ". Please provide a valid city name.");
+        }
+
+        // Additional validation: Check if the city name length is reasonable
+        // This prevents partial matches like "in" returning "India" or "Indore"
+        if (city.length() < 3) {
+            throw new ResourceNotFoundException("City not found: " + city + ". Please provide a complete city name.");
+        }
+
         // Step 2: Get weather data using coordinates
         WeatherApiResponse weatherData = weatherClient.getWeather(latitude, longitude);
 
