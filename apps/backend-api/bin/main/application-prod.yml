@@ -1,0 +1,35 @@
+# Production Profile Configuration
+
+server:
+  port: ${SERVER_PORT:8080}
+  forward-headers-strategy: framework
+
+# Production logging - JSON format for CloudWatch
+logging:
+  level:
+    root: WARN
+    com.example.backend: INFO
+  pattern:
+    console: "%d{yyyy-MM-dd'T'HH:mm:ss.SSSZ} [%thread] %-5level %logger{36} - %msg%n"
+
+# Production CORS - configure via environment variables
+cors:
+  allowed-origins: ${CORS_ALLOWED_ORIGINS}
+  allowed-methods: GET,POST,PUT,DELETE,OPTIONS
+  max-age: 3600
+
+# Actuator - restricted in production
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: when-authorized
+      show-components: when-authorized
+
+# Performance optimizations
+spring:
+  jackson:
+    default-property-inclusion: non_null

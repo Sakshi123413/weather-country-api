@@ -1,0 +1,56 @@
+# Dependencies
+node_modules/
+.next/
+out/
+
+# Build
+build/
+dist/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Environment files
+.env
+.env.local
+.env.production
+
+# Git
+.git/
+.gitignore
+
+# Docker
+Dockerfile
+docker-compose*.yml
+.dockerignore
+
+# Documentation
+*.md
+docs/
+FRONTEND_README.md
+
+# Testing
+coverage/
+.nyc_output/
+
+# NX
+.nx/
+nx.json
+project.json
+
+# Misc
+*.tsbuildinfo
+next-env.d.ts

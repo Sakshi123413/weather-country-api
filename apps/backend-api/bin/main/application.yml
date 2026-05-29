@@ -1,14 +1,45 @@
 server:
-  port: 8080
+  port: ${SERVER_PORT:8080}
 
 spring:
   application:
     name: backend-api
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
 
 # External API URLs
 api:
   weather:
-    base-url: https://api.open-meteo.com/v1
-    geocoding-url: https://geocoding-api.open-meteo.com/v1
+    base-url: ${WEATHER_API_URL:https://api.open-meteo.com/v1}
+    geocoding-url: ${GEOCODING_API_URL:https://geocoding-api.open-meteo.com/v1}
   country:
-    base-url: https://restcountries.com/v3.1
+    base-url: ${COUNTRY_API_URL:https://restcountries.com/v3.1}
+
+# CORS Configuration
+cors:
+  allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000,http://localhost:3001}
+  allowed-methods: ${CORS_ALLOWED_METHODS:GET,POST,PUT,DELETE,OPTIONS}
+  max-age: ${CORS_MAX_AGE:3600}
+
+# Logging Configuration
+logging:
+  level:
+    root: ${LOG_LEVEL_ROOT:INFO}
+    com.example.backend: ${LOG_LEVEL_APP:DEBUG}
+  pattern:
+    console: ${LOG_PATTERN_CONSOLE:%clr(%d{yyyy-MM-dd HH:mm:ss.SSS}){faint} %clr(%5p) %clr(${PID:- }){magenta} %clr(---){faint} %clr([%15.15t]){faint} %clr(%-40.40logger{39}){cyan} %clr(:){faint} %m%n%wEx}
+
+# Actuator & Health Checks
+management:
+  endpoints:
+    web:
+      exposure:
+        include: ${ACTUATOR_ENDPOINTS:health,info,metrics,prometheus}
+  endpoint:
+    health:
+      show-details: ${ACTUATOR_HEALTH_DETAILS:always}
+      show-components: ${ACTUATOR_HEALTH_COMPONENTS:always}
+  metrics:
+    tags:
+      application: ${spring.application.name}
+      environment: ${SPRING_PROFILES_ACTIVE:dev}

@@ -1,4 +1,5 @@
 import axios, { AxiosError } from 'axios';
+import { logApiCall } from './logger';
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080/api';
 
@@ -86,12 +87,20 @@ const handleApiError = (error: unknown, context: string): string => {
 // Weather API Service
 export const weatherApi = {
   getWeather: async (city: string): Promise<WeatherData> => {
+    const startTime = Date.now();
+    const url = `/weather?city=${city}`;
+    
+    logApiCall.request('GET', url);
+    
     try {
       const response = await apiClient.get<WeatherData>('/weather', {
         params: { city },
       });
+      
+      logApiCall.success('GET', url, Date.now() - startTime, response.status);
       return response.data;
     } catch (error) {
+      logApiCall.error('GET', url, error, Date.now() - startTime);
       throw new Error(handleApiError(error, 'weather'));
     }
   },
@@ -100,17 +109,25 @@ export const weatherApi = {
 // Country API Service
 export const countryApi = {
   getCountry: async (name: string): Promise<CountryData> => {
+    const startTime = Date.now();
+    const url = `/country/${name}`;
+    
+    logApiCall.request('GET', url);
+    
     try {
       const response = await apiClient.get<CountryData[]>(`/country/${name}`);
       const data = response.data;
       
       // Backend returns an array, take the first match
       if (data && data.length > 0) {
+        logApiCall.success('GET', url, Date.now() - startTime, response.status);
         return data[0];
       }
       
       throw new Error('Country not found. Please check the spelling and try again.');
     } catch (error) {
+      logApiCall.error('GET', url, error, Date.now() - startTime);
+      
       // If it's already our error, rethrow it
       if (error instanceof Error && error.message.includes('Country not found')) {
         throw error;

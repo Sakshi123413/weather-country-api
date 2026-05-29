@@ -1,531 +1,670 @@
-# Spring Boot Backend in Nx Monorepo
+# Weather & Country Explorer
 
-A production-ready Spring Boot 3+ backend application using Gradle inside an Nx monorepo structure.
+A full-stack monorepo application built with Next.js and Spring Boot, deployed on AWS Cloud.
 
-## Features
+![License](https://img.shields.io/badge/license-MIT-blue.svg)
+![Java](https://img.shields.io/badge/Java-17-orange.svg)
+![Node](https://img.shields.io/badge/Node-20-green.svg)
+![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.2-brightgreen.svg)
+![Next.js](https://img.shields.io/badge/Next.js-16-black.svg)
 
-- **Weather API** - Fetch real-time weather data from Open-Meteo API
-- **Country API** - Fetch country details from REST Countries API
-- Clean layered architecture (Controller → Service → Client → DTO)
-- WebClient for reactive HTTP calls
-- Global exception handling with structured error responses
-- No database, no authentication, no API keys required
+## 📋 Table of Contents
 
-## Project Structure
+- [Overview](#overview)
+- [Architecture](#architecture)
+- [Technology Stack](#technology-stack)
+- [Project Structure](#project-structure)
+- [Prerequisites](#prerequisites)
+- [Quick Start](#quick-start)
+- [Development](#development)
+- [Docker Deployment](#docker-deployment)
+- [AWS Cloud Deployment](#aws-cloud-deployment)
+- [Environment Variables](#environment-variables)
+- [API Documentation](#api-documentation)
+- [Logging & Observability](#logging--observability)
+- [Monitoring](#monitoring)
+- [Testing](#testing)
+- [CI/CD Pipeline](#cicd-pipeline)
+- [Troubleshooting](#troubleshooting)
+- [Contributing](#contributing)
+- [License](#license)
+
+## 🎯 Overview
+
+Weather & Country Explorer is a comprehensive web application that provides:
+
+- **Real-time Weather Information**: Get current weather data for any city worldwide
+- **Country Details**: Access comprehensive country information including population, languages, currencies, and more
+- **Modern UI**: Beautiful glassmorphism design with responsive layout
+- **Production-Ready**: Complete with logging, monitoring, observability, and AWS deployment
+
+## 🏗️ Architecture
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                      AWS Cloud                               │
+│  ┌──────────────────────┐    ┌──────────────────────────┐  │
+│  │   CloudFront CDN     │    │   Application Load       │  │
+│  │   (Frontend S3)      │    │   Balancer               │  │
+│  └──────────────────────┘    └──────────────────────────┘  │
+│                                      │                       │
+│                                      ▼                       │
+│                            ┌──────────────────────┐         │
+│                            │  ECS Fargate          │         │
+│                            │  (Spring Boot API)    │         │
+│                            └──────────────────────┘         │
+│                                      │                       │
+│                    ┌─────────────────┼─────────────────┐    │
+│                    ▼                 ▼                 ▼    │
+│            ┌───────────┐    ┌──────────┐    ┌──────────┐  │
+│            │CloudWatch │    │ X-Ray    │    │ Parameter│  │
+│            │Logs       │    │Tracing   │    │ Store    │  │
+│            └───────────┘    └──────────┘    └──────────┘  │
+└─────────────────────────────────────────────────────────────┘
+```
+
+## 💻 Technology Stack
+
+### Backend
+- **Java 17** - LTS version
+- **Spring Boot 3.2** - Web framework
+- **Spring WebFlux** - Reactive WebClient for external APIs
+- **Spring Boot Actuator** - Health checks and metrics
+- **Micrometer** - Metrics collection (Prometheus)
+- **SpringDoc OpenAPI** - API documentation (Swagger)
+- **Logback** - Structured logging
+
+### Frontend
+- **Next.js 16** - React framework with App Router
+- **TypeScript** - Type safety
+- **Tailwind CSS 4** - Utility-first CSS
+- **Axios** - HTTP client
+- **Framer Motion** - Animations
+- **Lucide React** - Icons
+
+### Infrastructure
+- **Docker** - Containerization
+- **Docker Compose** - Local orchestration
+- **AWS ECS Fargate** - Serverless containers
+- **AWS S3 + CloudFront** - Static asset hosting
+- **AWS CloudWatch** - Logs and metrics
+- **Terraform** - Infrastructure as Code (IaC)
+- **GitHub Actions** - CI/CD
+
+## 📁 Project Structure
 
 ```
 monorepo-nx/
 ├── apps/
-│   └── backend-api/          # Spring Boot application
-│       ├── src/main/java/com/example/backend/
-│       │   ├── BackendApplication.java
-│       │   ├── controller/   # REST endpoints
-│       │   ├── service/      # Business logic
-│       │   ├── client/       # External API integration
-│       │   ├── dto/          # Request/Response models
-│       │   ├── config/       # WebClient configuration
-│       │   └── exception/    # Global exception handling
-│       └── src/main/resources/
-│           └── application.yml
-├── libs/                     # Shared utilities (optional)
-├── nx.json                   # Nx configuration
-├── package.json              # NPM dependencies
-└── .gitignore
+│   ├── backend-api/              # Spring Boot application
+│   │   ├── src/main/java/        # Java source code
+│   │   ├── src/main/resources/   # Configuration files
+│   │   ├── Dockerfile            # Container definition
+│   │   ├── build.gradle          # Gradle build config
+│   │   └── .env.example          # Environment template
+│   │
+│   └── frontend-web/             # Next.js application
+│       ├── app/                  # App Router pages
+│       ├── components/           # React components
+│       ├── lib/                  # Utilities (API, logger, etc.)
+│       ├── hooks/                # Custom React hooks
+│       ├── Dockerfile            # Container definition
+│       └── .env.example          # Environment template
+│
+├── docker-compose.yml            # Local development
+├── docker-compose.prod.yml       # Production configuration
+├── infrastructure/               # Terraform AWS configs
+├── .github/workflows/            # CI/CD pipelines
+└── README.md                     # This file
 ```
 
-## Technology Stack
+## 📦 Prerequisites
 
-- **Java 17** with Spring Boot 3.2.0
-- **Gradle 8.5** build system
-- **WebClient** (reactive, non-blocking HTTP client)
-- **Open-Meteo API** - Free weather data (no API key)
-- **REST Countries API** - Free country data (no API key)
-- **Nx Monorepo** - Build system integration
+- **Java 17+** - [Download](https://adoptium.net/)
+- **Node.js 20+** - [Download](https://nodejs.org/)
+- **Docker** - [Download](https://www.docker.com/)
+- **Docker Compose** - Included with Docker Desktop
+- **AWS CLI** (for deployment) - [Download](https://aws.amazon.com/cli/)
+- **Terraform** (for AWS infrastructure) - [Download](https://www.terraform.io/)
 
-## Getting Started
+## 🚀 Quick Start
+
+### 1. Clone the Repository
+
+```bash
+git clone <repository-url>
+cd monorepo-nx
+```
+
+### 2. Backend Setup
+
+```bash
+cd apps/backend-api
+
+# Copy environment template
+cp .env.example .env
+
+# Build the application
+./gradlew clean build -x test
+
+# Run the application
+./gradlew bootRun
+```
+
+Backend will start at: http://localhost:8080
+
+### 3. Frontend Setup
+
+```bash
+cd apps/frontend-web
+
+# Install dependencies
+npm install
+
+# Copy environment template
+cp .env.example .env.local
+
+# Run development server
+npm run dev
+```
+
+Frontend will start at: http://localhost:3000
+
+### 4. Access the Application
+
+- **Frontend UI**: http://localhost:3000
+- **Backend API**: http://localhost:8080/api
+- **Swagger UI**: http://localhost:8080/swagger-ui.html
+- **Actuator Health**: http://localhost:8080/actuator/health
+
+## 🛠️ Development
+
+### Nx Monorepo Commands
+
+```bash
+# Install Nx globally (optional)
+npm install -g nx
+
+# Backend commands
+nx serve backend-api        # Start dev server
+nx build backend-api        # Build application
+nx test backend-api         # Run tests
+
+# Frontend commands
+nx dev frontend-web         # Start dev server
+nx build frontend-web       # Build for production
+nx start frontend-web       # Start production server
+```
+
+### Gradle Commands (Backend)
+
+```bash
+cd apps/backend-api
+
+./gradlew bootRun           # Run application
+./gradlew clean build       # Clean and build
+./gradlew test              # Run tests
+./gradlew bootJar           # Build executable JAR
+```
+
+### NPM Commands (Frontend)
+
+```bash
+cd apps/frontend-web
+
+npm run dev                 # Development server
+npm run build               # Production build
+npm run start               # Start production server
+npm run lint                # Run ESLint
+```
+
+## 🐳 Docker Deployment
+
+### Local Development with Docker
+
+```bash
+# Start all services
+docker-compose up -d
+
+# View logs
+docker-compose logs -f
+
+# Stop services
+docker-compose down
+
+# Rebuild images
+docker-compose up -d --build
+```
+
+### Production Build
+
+```bash
+# Build production images
+docker-compose -f docker-compose.prod.yml build
+
+# Run in production mode
+docker-compose -f docker-compose.prod.yml up -d
+```
+
+### Manual Docker Commands
+
+```bash
+# Build backend image
+docker build -t backend-api:latest ./apps/backend-api
+
+# Build frontend image
+docker build -t frontend-web:latest ./apps/frontend-web
+
+# Run backend
+docker run -d -p 8080:8080 \
+  --name backend-api \
+  -e SPRING_PROFILES_ACTIVE=prod \
+  backend-api:latest
+
+# Run frontend
+docker run -d -p 3000:3000 \
+  --name frontend-web \
+  -e NEXT_PUBLIC_API_URL=http://localhost:8080/api \
+  frontend-web:latest
+```
+
+## ☁️ AWS Cloud Deployment
 
 ### Prerequisites
 
-- Java 17 or higher
-- Node.js (for Nx CLI)
+1. AWS Account with CLI configured
+2. Terraform installed
+3. Docker installed
 
-### Installation
+### Deployment Steps
 
-```bash
-# Install Nx dependencies
-npm install
-```
-
-### Running the Application
-
-**Using Nx:**
-```bash
-nx serve backend-api
-```
-
-**Using Gradle directly:**
-```bash
-cd apps/backend-api
-./gradlew bootRun
-```
-
-The application will start on `http://localhost:8080`
-
-### Building
-
-**Using Nx:**
-```bash
-nx build backend-api
-```
-
-**Using Gradle:**
-```bash
-cd apps/backend-api
-./gradlew build
-
-```
-
-### Testing
-
-**Using Nx:**
-```bash
-nx test backend-api
-```
-
-**Using Gradle:**
-```bash
-cd apps/backend-api
-./gradlew test
-```
-frontend run :npx nx dev frontend-web
-## API Testing Guide
-
-### Step 1: Start the Application
-
-Open a terminal and run:
+#### 1. Configure AWS Credentials
 
 ```bash
-cd apps/backend-api
-./gradlew bootRun
-```
-```frontend run :npx nx dev frontend-web```
-Wait for this message:
-```
-Started BackendApplication in X seconds
-Tomcat started on port 8080 (http)
+aws configure
+# Enter Access Key, Secret Key, Region (us-east-1)
 ```
 
-**Note:** If you get "Port 8080 already in use" error, run:
+#### 2. Deploy Infrastructure
+
 ```bash
-# Windows PowerShell
-Get-Process -Name java | Stop-Process -Force
+cd infrastructure/terraform
 
-# Then start again
-./gradlew bootRun
+# Initialize Terraform
+terraform init
+
+# Plan deployment
+terraform plan
+
+# Apply infrastructure
+terraform apply
 ```
 
----
+#### 3. Build and Push Docker Images
 
-### Step 2: Testing APIs
+```bash
+# Login to ECR
+aws ecr get-login-password --region us-east-1 | \
+  docker login --username AWS --password-stdin <account-id>.dkr.ecr.us-east-1.amazonaws.com
 
-You can test APIs using three methods:
-1. **cURL** (Command Line)
-2. **Browser** (Direct URL)
-3. **Postman** (API Testing Tool)
+# Build and push backend
+docker build -t backend-api:latest ./apps/backend-api
+docker tag backend-api:latest <account-id>.dkr.ecr.us-east-1.amazonaws.com/backend-api:latest
+docker push <account-id>.dkr.ecr.us-east-1.amazonaws.com/backend-api:latest
 
----
+# Build and push frontend
+docker build -t frontend-web:latest ./apps/frontend-web
+docker tag frontend-web:latest <account-id>.dkr.ecr.us-east-1.amazonaws.com/frontend-web:latest
+docker push <account-id>.dkr.ecr.us-east-1.amazonaws.com/frontend-web:latest
+```
 
-## Weather API
+#### 4. Deploy Frontend to S3
 
-### Test 1: Get Weather for London
+```bash
+# Build frontend
+cd apps/frontend-web
+npm run build
 
-**Method 1: cURL**
+# Upload to S3
+aws s3 sync .next/standalone s3://your-frontend-bucket/
+aws s3 sync .next/static s3://your-frontend-bucket/_next/static/
+aws s3 sync public s3://your-frontend-bucket/
+
+# Invalidate CloudFront cache
+aws cloudfront create-invalidation \
+  --distribution-id YOUR_DISTRIBUTION_ID \
+  --paths "/*"
+```
+
+#### 5. Update ECS Services
+
+```bash
+# Update backend service
+aws ecs update-service \
+  --cluster weather-country-cluster \
+  --service backend-api-service \
+  --force-new-deployment
+
+# Update frontend service (if using ECS)
+aws ecs update-service \
+  --cluster weather-country-cluster \
+  --service frontend-web-service \
+  --force-new-deployment
+```
+
+### AWS Architecture Components
+
+- **VPC**: Isolated network with public/private subnets
+- **ECS Fargate**: Serverless container hosting
+- **ALB**: Application Load Balancer
+- **S3**: Static website hosting
+- **CloudFront**: Global CDN
+- **RDS**: Relational database (optional)
+- **CloudWatch**: Logs and metrics
+- **Parameter Store**: Secrets management
+- **Route 53**: DNS management
+- **ACM**: SSL/TLS certificates
+
+## 🔐 Environment Variables
+
+### Backend Environment Variables
+
+See [apps/backend-api/.env.example](apps/backend-api/.env.example) for all available options.
+
+**Required:**
+- `SPRING_PROFILES_ACTIVE` - Active profile (dev/prod)
+- `SERVER_PORT` - Server port (default: 8080)
+- `CORS_ALLOWED_ORIGINS` - Allowed CORS origins
+
+**External APIs:**
+- `WEATHER_API_URL` - Weather API base URL
+- `GEOCODING_API_URL` - Geocoding API URL
+- `COUNTRY_API_URL` - Country API URL
+
+### Frontend Environment Variables
+
+See [apps/frontend-web/.env.example](apps/frontend-web/.env.example) for all available options.
+
+**Required:**
+- `NEXT_PUBLIC_API_URL` - Backend API URL
+
+**Optional:**
+- `NEXT_PUBLIC_APP_ENV` - Environment name
+- `NEXT_PUBLIC_ENABLE_ANALYTICS` - Enable analytics
+- `NEXT_PUBLIC_ENABLE_ERROR_TRACKING` - Enable error tracking
+
+## 📚 API Documentation
+
+### Swagger UI
+
+Once the backend is running, access interactive API documentation:
+
+- **Swagger UI**: http://localhost:8080/swagger-ui.html
+- **OpenAPI JSON**: http://localhost:8080/api-docs
+
+### API Endpoints
+
+#### Weather API
+
+```http
+GET /api/weather?city={city}
+```
+
+**Example:**
 ```bash
 curl http://localhost:8080/api/weather?city=London
 ```
 
-**Method 2: Browser**
-```
-http://localhost:8080/api/weather?city=London
-```
-Just paste this URL in your browser and press Enter.
-
-**Method 3: Postman**
-1. Open Postman
-2. Click **New Request**
-3. Set method to **GET**
-4. Enter URL: `http://localhost:8080/api/weather?city=London`
-5. Click **Send**
-
-**Expected Response (200 OK):**
+**Response:**
 ```json
 {
   "city": "London",
-  "temperature": 22.1,
-  "humidity": 55,
-  "windSpeed": 11.5,
-  "description": "Clear sky",
-  "latitude": 51.50853,
-  "longitude": -0.12574
+  "temperature": 15.5,
+  "humidity": 72,
+  "windSpeed": 12.3,
+  "description": "Partly cloudy",
+  "latitude": 51.5074,
+  "longitude": -0.1278
 }
 ```
 
----
+#### Country API
 
-### Test 2: Get Weather for Paris
+```http
+GET /api/country/{country}
+```
 
-**cURL:**
+**Example:**
 ```bash
-curl http://localhost:8080/api/weather?city=Paris
+curl http://localhost:8080/api/country/France
 ```
 
-**Browser:**
-```
-http://localhost:8080/api/weather?city=Paris
-```
-
-**Postman:**
-- Method: **GET**
-- URL: `http://localhost:8080/api/weather?city=Paris`
-
-**Expected Response (200 OK):**
+**Response:**
 ```json
 {
-  "city": "Paris",
-  "temperature": 20.5,
-  "humidity": 73,
-  "windSpeed": 3.1,
-  "description": "Clear sky",
-  "latitude": 48.85341,
-  "longitude": 2.3488
+  "name": {
+    "common": "France",
+    "official": "French Republic"
+  },
+  "capitals": ["Paris"],
+  "population": 67390000,
+  "region": "Europe",
+  "subregion": "Western Europe",
+  "languages": {
+    "fra": "French"
+  },
+  "currencies": {
+    "EUR": {
+      "name": "Euro",
+      "symbol": "€"
+    }
+  },
+  "area": 551695.0,
+  "timezones": ["UTC+01:00"],
+  "flag": "🇫🇷"
 }
 ```
 
----
+### Health Check Endpoints
 
-### Test 3: Invalid City (Error Case)
+```http
+GET /actuator/health          # Overall health
+GET /actuator/metrics         # Application metrics
+GET /health/live              # Liveness probe
+GET /health/ready             # Readiness probe
+GET /actuator/prometheus      # Prometheus metrics
+```
 
-**cURL:**
+## 📊 Logging & Observability
+
+### Backend Logging
+
+- **Development**: Colored console output with debug information
+- **Production**: JSON format for CloudWatch integration
+- **Log Rotation**: Automatic rotation (10MB max, 30 days retention)
+- **Correlation IDs**: Request tracking across services
+
+**Log Levels:**
+- `DEBUG` - Detailed debugging information (dev only)
+- `INFO` - General operational information
+- `WARN` - Warning messages
+- `ERROR` - Error conditions
+
+### Frontend Logging
+
+- **Client-side Logger**: Structured logging with correlation IDs
+- **API Call Tracking**: Request/response logging with duration
+- **Error Tracking**: Production error reporting
+- **Performance Monitoring**: Web Vitals tracking
+
+### Accessing Logs
+
 ```bash
-curl http://localhost:8080/api/weather?city=InvalidCityXYZ
+# Docker logs
+docker-compose logs -f backend-api
+docker-compose logs -f frontend-web
+
+# CloudWatch Logs (AWS)
+aws logs tail /ecs/backend-api --follow
+aws logs tail /ecs/frontend-web --follow
 ```
 
-**Browser:**
-```
-http://localhost:8080/api/weather?city=InvalidCityXYZ
-```
+## 📈 Monitoring
 
-**Postman:**
-- Method: **GET**
-- URL: `http://localhost:8080/api/weather?city=InvalidCityXYZ`
+### Backend Metrics
 
-**Expected Response (404 Not Found):**
-```json
-{
-  "timestamp": "2026-05-27T09:14:00.000",
-  "status": 404,
-  "error": "Not Found",
-  "message": "City not found: InvalidCityXYZ",
-  "path": "/api/weather"
-}
-```
+- **JVM Metrics**: Memory, GC, threads
+- **HTTP Metrics**: Request count, duration, errors
+- **Custom Metrics**: Business-specific metrics
+- **Prometheus**: Metrics endpoint at `/actuator/prometheus`
 
----
+### Frontend Performance
 
-## Country API
+- **Web Vitals**: FCP, LCP, FID, CLS, TTFB
+- **API Performance**: Response times and error rates
+- **User Experience**: Performance ratings (good/needs-improvement/poor)
 
-### Test 1: Get France Details
+### CloudWatch Dashboards
 
-**cURL:**
+Pre-configured dashboards for:
+- Application health
+- Request latency
+- Error rates
+- Resource utilization
+- Custom business metrics
+
+## 🧪 Testing
+
+### Backend Tests
+
 ```bash
-curl http://localhost:8080/api/country/france
+cd apps/backend-api
+
+# Run all tests
+./gradlew test
+
+# Run specific test
+./gradlew test --tests WeatherServiceTest
+
+# Run with coverage
+./gradlew test jacocoTestReport
 ```
 
-**Browser:**
-```
-http://localhost:8080/api/country/france
-```
+### Frontend Tests
 
-**Postman:**
-- Method: **GET**
-- URL: `http://localhost:8080/api/country/france`
-
-**Expected Response (200 OK):**
-```json
-[
-  {
-    "name": {
-      "common": "France",
-      "official": "French Republic"
-    },
-    "capitals": ["Paris"],
-    "population": 66351959,
-    "region": "Europe",
-    "subregion": "Western Europe",
-    "languages": {
-      "fra": "French"
-    },
-    "currencies": {
-      "EUR": {
-        "name": "Euro",
-        "symbol": "€"
-      }
-    },
-    "area": 551695.0,
-    "timezones": ["UTC+01:00"],
-    "flag": "🇫🇷"
-  }
-]
-```
-
----
-
-### Test 2: Get Germany Details
-
-**cURL:**
 ```bash
-curl http://localhost:8080/api/country/germany
+cd apps/frontend-web
+
+# Run tests (when configured)
+npm test
+
+# Run linting
+npm run lint
 ```
 
-**Browser:**
-```
-http://localhost:8080/api/country/germany
-```
+## 🔄 CI/CD Pipeline
 
-**Postman:**
-- Method: **GET**
-- URL: `http://localhost:8080/api/country/germany`
+### GitHub Actions Workflows
 
-**Expected Response (200 OK):**
-```json
-[
-  {
-    "name": {
-      "common": "Germany",
-      "official": "Federal Republic of Germany"
-    },
-    "capitals": ["Berlin"],
-    "population": 83240525,
-    "region": "Europe",
-    "subregion": "Western Europe",
-    "languages": {
-      "deu": "German"
-    },
-    "currencies": {
-      "EUR": {
-        "name": "Euro",
-        "symbol": "€"
-      }
-    },
-    "area": 357114.0,
-    "timezones": ["UTC+01:00"],
-    "flag": "🇩🇪"
-  }
-]
-```
+The project includes automated CI/CD pipelines:
 
----
+1. **CI Pipeline** (`.github/workflows/ci.yml`)
+   - Lint and code quality checks
+   - Build and test
+   - Security scanning
+   - Docker image build
 
-### Test 3: Invalid Country (Error Case)
+2. **CD Pipeline - Staging** (`.github/workflows/cd-staging.yml`)
+   - Auto-deploy to staging on merge
+   - Infrastructure updates
+   - ECR image push
+   - ECS service update
 
-**cURL:**
+3. **CD Pipeline - Production** (`.github/workflows/cd-production.yml`)
+   - Manual approval required
+   - Production deployment
+   - CloudFront invalidation
+   - Health check verification
+
+### Pipeline Triggers
+
+- **Pull Request**: Run CI checks
+- **Merge to main**: Deploy to staging
+- **Release tag**: Deploy to production (manual approval)
+
+## 🔧 Troubleshooting
+
+### Common Issues
+
+**Backend won't start:**
 ```bash
-curl http://localhost:8080/api/country/xyzinvalid
+# Check if port 8080 is in use
+netstat -ano | findstr :8080
+
+# Check application logs
+tail -f apps/backend-api/logs/backend-api.log
 ```
 
-**Browser:**
-```
-http://localhost:8080/api/country/xyzinvalid
-```
-
-**Postman:**
-- Method: **GET**
-- URL: `http://localhost:8080/api/country/xyzinvalid`
-
-**Expected Response (404 Not Found):**
-```json
-{
-  "timestamp": "2026-05-27T09:14:00.000",
-  "status": 404,
-  "error": "Not Found",
-  "message": "Country not found: xyzinvalid",
-  "path": "/api/country/xyzinvalid"
-}
-```
-
----
-
-## More Test Examples
-
-### Weather API - Try These Cities:
-
-**cURL Commands:**
+**Frontend can't connect to backend:**
 ```bash
-curl http://localhost:8080/api/weather?city=Tokyo
-curl http://localhost:8080/api/weather?city=Dubai
-curl http://localhost:8080/api/weather?city=New+York
-curl http://localhost:8080/api/weather?city=Mumbai
+# Verify backend is running
+curl http://localhost:8080/actuator/health
+
+# Check CORS configuration
+# Ensure CORS_ALLOWED_ORIGINS includes http://localhost:3000
 ```
 
-**Browser URLs:**
-```
-http://localhost:8080/api/weather?city=Tokyo
-http://localhost:8080/api/weather?city=Dubai
-http://localhost:8080/api/weather?city=New+York
-http://localhost:8080/api/weather?city=Mumbai
-```
-
----
-
-### Country API - Try These Countries:
-
-**cURL Commands:**
+**Docker build fails:**
 ```bash
-curl http://localhost:8080/api/country/japan
-curl http://localhost:8080/api/country/india
-curl http://localhost:8080/api/country/brazil
-curl http://localhost:8080/api/country/australia
+# Clear Docker cache
+docker system prune -a
+
+# Rebuild without cache
+docker-compose build --no-cache
 ```
 
-**Browser URLs:**
-```
-http://localhost:8080/api/country/japan
-http://localhost:8080/api/country/india
-http://localhost:8080/api/country/brazil
-http://localhost:8080/api/country/australia
-```
-
----
-
-## Postman Collection Setup
-
-### Quick Steps:
-1. Open Postman
-2. Click **"New"** → **"HTTP Request"**
-3. Set method to **GET**
-4. Enter any of the URLs above
-5. Click **Send**
-6. View response in bottom panel
-
-### Postman Tips:
-- **No headers required** - APIs work without authentication
-- **No body required** - All data comes in URL
-- **Response format** - JSON
-- **Status codes** - 200 (Success), 404 (Not Found), 502 (Bad Gateway)
-
----
-
-## Browser Testing Tips
-
-- Just paste the URL and press Enter
-- JSON will display directly in browser
-- For better viewing, install a JSON viewer extension:
-  - Chrome: **JSON Viewer**
-  - Firefox: **JSONView**
-
----
-
-## Troubleshooting
-
-### Issue: "Port 8080 already in use"
-
-**Solution:**
+**AWS Deployment Issues:**
 ```bash
-# Windows PowerShell
-Get-Process -Name java | Stop-Process -Force
+# Check ECS task logs
+aws ecs describe-tasks --cluster weather-country-cluster
 
-# Then restart
-./gradlew bootRun
+# Verify ECR repository exists
+aws ecr describe-repositories
+
+# Check Terraform state
+terraform state list
 ```
 
-### Issue: "Connection refused"
+### Health Check URLs
 
-**Solution:**
-- Make sure the application is running
-- Check if you see: `Tomcat started on port 8080`
-- Wait 5-10 seconds after starting
+- Backend: http://localhost:8080/actuator/health
+- Frontend: http://localhost:3000
+- Swagger: http://localhost:8080/swagger-ui.html
 
-### Issue: curl not found (Windows)
+## 🤝 Contributing
 
-**Solution:** Use PowerShell instead:
-```powershell
-# Weather API
-(Invoke-WebRequest -Uri "http://localhost:8080/api/weather?city=London").Content | ConvertFrom-Json
+1. Fork the repository
+2. Create a feature branch (`git checkout -b feature/amazing-feature`)
+3. Commit your changes (`git commit -m 'Add amazing feature'`)
+4. Push to the branch (`git push origin feature/amazing-feature`)
+5. Open a Pull Request
 
-# Country API
-(Invoke-WebRequest -Uri "http://localhost:8080/api/country/france").Content | ConvertFrom-Json
-```
+### Code Style
+
+- **Backend**: Follow Spring Boot and Java best practices
+- **Frontend**: ESLint configuration, Prettier formatting
+- **Commits**: Conventional commit messages
+
+## 📄 License
+
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+
+## 📞 Support
+
+- **Issues**: [GitHub Issues](https://github.com/yourusername/weather-country-explorer/issues)
+- **Discussions**: [GitHub Discussions](https://github.com/yourusername/weather-country-explorer/discussions)
+- **Email**: support@example.com
 
 ---
 
-## API Quick Reference
-
-| API | Method | Endpoint | Example |
-|-----|--------|----------|---------|
-| Weather | GET | `/api/weather?city={city}` | `/api/weather?city=London` |
-| Country | GET | `/api/country/{name}` | `/api/country/france` |
-
----
-
-## Error Handling
-
-The application provides structured error responses:
-
-**404 Not Found:**
-```json
-{
-  "timestamp": "2026-05-27T08:30:00.000",
-  "status": 404,
-  "error": "Not Found",
-  "message": "City not found: InvalidCity",
-  "path": "/api/weather"
-}
-```
-
-**502 Bad Gateway:**
-```json
-{
-  "timestamp": "2026-05-27T08:30:00.000",
-  "status": 502,
-  "error": "Bad Gateway",
-  "message": "Failed to fetch weather data: Connection timeout",
-  "path": "/api/weather"
-}
-```
-
-## Architecture
-
-### Layers
-
-1. **Controller** - REST endpoints, request validation
-2. **Service** - Business logic, data transformation
-3. **Client** - External API integration using WebClient
-4. **DTO** - Data transfer objects for API requests/responses
-5. **Config** - Spring beans and WebClient configuration
-6. **Exception** - Custom exceptions and global error handling
-
-### Design Principles
-
-- Separation of concerns
-- Dependency injection
-- Reactive programming with WebClient
-- Clean error handling with custom exceptions
-- Production-ready code structure
-
-## External APIs
-
-### Open-Meteo Weather API
-- **Website:** https://open-meteo.com/
-- **Documentation:** https://open-meteo.com/en/docs
-- **Features:** Free weather data, no API key required
-- **Used for:** Current weather, temperature, humidity, wind speed
-
-### REST Countries API
-- **Website:** https://restcountries.com/
-- **Documentation:** https://restcountries.com/
-- **Features:** Free country data, no API key required
-- **Used for:** Country details, population, languages, currencies
-
-## License
-
-MIT
+**Built with ❤️ using Spring Boot, Next.js, and AWS**
